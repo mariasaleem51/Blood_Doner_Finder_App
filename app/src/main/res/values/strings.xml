@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name">BloodLink – Save Lives</string>
+    <string name="app_tagline">Every Drop Counts</string>
+
+    <!-- Auth Strings -->
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to continue saving lives</string>
+    <string name="email_hint">Email Address</string>
+    <string name="password_hint">Password</string>
+    <string name="confirm_password_hint">Confirm Password</string>
+    <string name="full_name_hint">Full Name</string>
+    <string name="login_button">Sign In</string>
+    <string name="register_button">Create Account</string>
+    <string name="dont_have_account">Don\'t have an account? Register</string>
+    <string name="already_have_account">Already have an account? Sign In</string>
+
+    <!-- Home Strings -->
+    <string name="welcome_user">Hello, %1$s!</string>
+    <string name="home_subtitle">Find donors or request blood fast</string>
+    <string name="search_donors_title">Search Donors</string>
+    <string name="search_donors_desc">Find blood donors near your city</string>
+    <string name="register_donor_title">Register as Donor</string>
+    <string name="register_donor_desc">Save lives by donating blood</string>
+    <string name="request_blood_title">Request Blood</string>
+    <string name="request_blood_desc">Post emergency blood request</string>
+    <string name="view_requests_title">Blood Requests</string>
+    <string name="view_requests_desc">View active blood requests</string>
+    <string name="blood_groups_label">Filter by Blood Group</string>
+    <string name="recent_requests_label">Recent Requests</string>
+
+    <!-- Donor Registration / Form Strings -->
+    <string name="donor_reg_title">Donor Profile</string>
+    <string name="age_hint">Age</string>
+    <string name="blood_group_hint">Select Blood Group</string>
+    <string name="phone_hint">Phone Number</string>
+    <string name="city_hint">City</string>
+    <string name="address_hint">Complete Address</string>
+    <string name="availability_hint">Availability Status</string>
+    <string name="submit_donor">Save Donor Info</string>
+
+    <!-- Request Blood Strings -->
+    <string name="blood_req_title">Post Blood Request</string>
+    <string name="patient_name_hint">Patient Name</string>
+    <string name="hospital_name_hint">Hospital Name &amp; Location</string>
+    <string name="units_required_hint">Units Required</string>
+    <string name="emergency_desc_hint">Emergency Details / Message</string>
+    <string name="submit_request">Submit Blood Request</string>
+
+    <!-- Details / Cards -->
+    <string name="call_now">Call Now</string>
+    <string name="donor_details_title">Donor Profile</string>
+    <string name="status_label">Status: %1$s</string>
+    <string name="empty_donors">No donors found matching your search criteria.</string>
+    <string name="empty_requests">No blood requests available at the moment.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">My Profile</string>
+    <string name="my_donor_info">My Donor Profile</string>
+    <string name="my_blood_requests">My Blood Requests</string>
+    <string name="logout">Logout</string>
+
+    <!-- Navigation Strings -->
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search Donors</string>
+    <string name="nav_requests">Requests</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Template Strings -->
+    <string name="action_settings">Settings</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="lorem_ipsum">Lorem Ipsum</string>
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+</resources>
