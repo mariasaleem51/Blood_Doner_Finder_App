@@ -1,30 +1,34 @@
-# 🩸 Blood Donor Finder App
+# 🩸 BloodLink – Save Lives (Blood Donor Finder App)
 
-An Android application designed to connect blood donors with individuals in urgent need of blood. The application provides an easy-to-use platform to search for nearby donors by blood group and location, post blood requests, and manage donor profiles.
+**BloodLink** is a complete, modern Android application built in **Java** and **XML** designed to connect blood donors with individuals in urgent need of blood transfusion. It features dual database capabilities with local **SQLite** offline persistence and online **Firebase Realtime Database** synchronization.
 
 ---
 
 ## 🌟 Key Features
 
-* **🔐 User Authentication**: Secure Login & Registration with password hashing.
-* **🏠 Interactive Dashboard**: Quick access to donor search, request creation, and recent activity.
-* **🔎 Donor Search**: Filter blood donors by **Blood Group** and **Location/City**.
-* **📝 Donor Registration**: Register as a blood donor by providing blood group, location, contact details, and availability.
-* **🆘 Blood Requests**: Post urgent blood requests with details (patient name, blood group, hospital, location, contact).
-* **📋 View & Manage Requests**: View all active blood requests in real-time.
-* **👤 User Profile Management**: Edit profile details, view donation status, and manage personal requests.
-* **💾 Local SQLite Database**: Reliable offline storage for users, donors, and blood request data.
+* **🔐 User Authentication**: Secure Register & Login with SHA-256 password hashing and session management (`SharedPreferences`).
+* **🏠 Dashboard & Shortcuts**: Instant access to search donors, donor registration, post blood requests, blood group filter shortcuts (A+, A-, B+, B-, AB+, AB-, O+, O-), and recent requests.
+* **🔎 Search Donors**: Filter blood donors by **Blood Group** and search by **City** with clean RecyclerView card layouts and empty states.
+* **📝 Become a Donor**: Register or update donor details (Age, Blood group, Contact, City, Address, and Availability status).
+* **📞 One-Touch Calling**: Directly place phone calls to blood donors using implicit Android Intents (`ACTION_DIAL`).
+* **🆘 Blood Requests**: Post urgent blood requests with patient details, hospital name, city, units required, contact info, and emergency details.
+* **📋 View & Manage Requests**: View active blood requests, update request status to `FULFILLED`, or delete requests with confirmation dialogs.
+* **👤 User Profile**: Manage account details, donor profile status, personal blood requests, and secure logout.
+* **💾 Dual Database Engine**: 
+  - **SQLite Database**: Full offline capabilities for university demo & offline environments.
+  - **Firebase Realtime Database**: Real-time cloud sync for users, donors, and blood requests.
 
 ---
 
-## 🛠️ Tech Stack & Tools
+## 🛠️ Tech Stack
 
 * **Language**: Java
-* **UI Design**: XML, Material Design Components
-* **Database**: SQLite (`SQLiteOpenHelper`)
-* **Architecture Pattern**: MVC / Activity-based with View Binding
-* **Min SDK**: 24 (Android 7.0)
-* **Target SDK**: 34+
+* **UI Layouts**: XML (Material Design 3 Components)
+* **Local Database**: SQLite (`SQLiteOpenHelper`)
+* **Cloud Database**: Firebase Realtime Database
+* **Architecture**: View Binding + MVC Activity Pattern
+* **Minimum SDK**: API 24 (Android 7.0)
+* **Target SDK**: API 36
 
 ---
 
@@ -33,70 +37,55 @@ An Android application designed to connect blood donors with individuals in urge
 ```text
 com.example.blooddonerfinderapp
  ├── activities
- │    ├── SplashActivity.java          # App Splash Screen
- │    ├── LoginActivity.java           # Login Screen
- │    ├── RegisterActivity.java        # Registration Screen
- │    ├── HomeActivity.java            # Main Dashboard
- │    ├── DonorRegistrationActivity.java # Become a Donor
- │    ├── SearchDonorsActivity.java    # Search Donors by Blood Group/Location
- │    ├── DonorDetailsActivity.java   # Detailed Donor View
- │    ├── RequestBloodActivity.java    # Create Blood Request
- │    ├── BloodRequestsActivity.java   # View All Blood Requests
- │    └── ProfileActivity.java         # User Profile Screen
+ │    ├── SplashActivity.java           # Screen 1: Splash screen & session check
+ │    ├── LoginActivity.java            # Screen 2: User authentication
+ │    ├── RegisterActivity.java         # Screen 3: User account creation
+ │    ├── HomeActivity.java             # Screen 4: Home Dashboard & shortcuts
+ │    ├── DonorRegistrationActivity.java# Screen 5: Donor registration & profile update
+ │    ├── SearchDonorsActivity.java     # Screen 6: Search & filter donors
+ │    ├── DonorDetailsActivity.java    # Screen 7: Comprehensive donor details & dialer
+ │    ├── BloodRequestActivity.java     # Screen 8: Post emergency blood request form
+ │    ├── BloodRequestsListActivity.java# Screen 9: RecyclerView list of all blood requests
+ │    └── UserProfileActivity.java      # Screen 10: User profile, my requests, & logout
  ├── adapters
- │    ├── DonorAdapter.java            # RecyclerView Adapter for Donors
- │    └── BloodRequestAdapter.java     # RecyclerView Adapter for Requests
+ │    ├── DonorAdapter.java             # RecyclerView Adapter for Donor Cards
+ │    └── BloodRequestAdapter.java      # RecyclerView Adapter for Blood Requests
  ├── database
- │    └── DatabaseHelper.java          # SQLite Helper for Database Operations
+ │    ├── DatabaseHelper.java           # SQLiteOpenHelper for offline persistence
+ │    └── FirebaseHelper.java           # Firebase Realtime Database integration helper
  ├── models
- │    ├── User.java                    # User Model
- │    ├── Donor.java                   # Donor Model
- │    └── BloodRequest.java            # Blood Request Model
+ │    ├── User.java                     # User Model
+ │    ├── Donor.java                    # Donor Model
+ │    └── BloodRequest.java             # Blood Request Model
  └── utils
-      ├── SecurityUtils.java           # Password Encryption/Hashing
-      ├── SessionManager.java          # User Session Management
-      └── ValidationUtils.java         # Input Validation Helpers
+      ├── SecurityUtils.java            # SHA-256 Password Hashing
+      ├── SessionManager.java           # SharedPreferences Login Session Manager
+      └── ValidationUtils.java          # Email, Phone, Age & Text Input Validators
 ```
 
 ---
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-* Android Studio Ladybug (2024.2.1) or newer
-* JDK 17 or higher
-* Android SDK 34
-* Android Device / Emulator running Android 7.0 (API level 24) or higher
-
-### Installation
+## 🚀 Setup & Execution Instructions
 
 1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/blood-donor-finder-app.git
+   git clone https://github.com/mariasaleem51/Blood_Doner_Finder_App.git
    ```
 
 2. **Open in Android Studio**:
-   - Launch Android Studio.
-   - Click **Open** and select the cloned project folder.
+   - Open Android Studio.
+   - Select **Open an Existing Project** and navigate to `blooddonerfinderapp2`.
 
-3. **Build & Run**:
-   - Let Gradle sync completely.
-   - Click **Run** (`Shift + F10`) to launch the app on your connected device or emulator.
+3. **Firebase Realtime Database Configuration**:
+   - `google-services.json` is located in the `app/` root directory.
+   - Database URL is configured: `https://bloodlink-f592e-default-rtdb.firebaseio.com`.
 
----
-
-## 🤝 Contributing
-
-Contributions are welcome! If you have any suggestions, bug fixes, or improvements:
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git checkout -b feature/AmazingFeature`)
-5. Open a Pull Request
+4. **Build & Run**:
+   - Connect your Android device or start an emulator.
+   - Click **Run (`Shift + F10`)** or execute `./gradlew assembleDebug`.
 
 ---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the `LICENSE` file for details.
+This project is open-source and available under the [MIT License](LICENSE).
