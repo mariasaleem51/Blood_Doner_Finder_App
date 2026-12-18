@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Permission for phone calls -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -12,7 +16,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.BloodDonerFinderApp">
 
-        <!-- Screen 1: Splash Screen (Launcher) -->
+        <!-- Splash Activity (Launcher) -->
         <activity
             android:name=".activities.SplashActivity"
             android:exported="true"
@@ -22,6 +26,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Main Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
 
         <!-- Screen 2: Login Screen -->
         <activity
@@ -60,26 +69,21 @@
 
         <!-- Screen 8: Blood Request Form -->
         <activity
-            android:name=".activities.RequestBloodActivity"
+            android:name=".activities.BloodRequestActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Screen 9: All Blood Requests -->
         <activity
-            android:name=".activities.BloodRequestsActivity"
+            android:name=".activities.BloodRequestsListActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Screen 10: User Profile -->
         <activity
-            android:name=".activities.ProfileActivity"
+            android:name=".activities.UserProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
-        <!-- Legacy / Extra Activity -->
-        <activity
-            android:name=".MainActivity"
-            android:exported="false" />
 
     </application>
 

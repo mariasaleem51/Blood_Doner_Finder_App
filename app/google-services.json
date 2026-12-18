@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "150119542060",
+    "project_id": "bloodlink-f592e",
+    "storage_bucket": "bloodlink-f592e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:150119542060:android:611ed4a2953795345c9089",
+        "android_client_info": {
+          "package_name": "com.example.blooddonerfinderapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuROiCFoJpN0Fh-xfv9Im44TqU1Elwqic"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

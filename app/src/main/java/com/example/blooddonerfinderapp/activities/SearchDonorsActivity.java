@@ -5,7 +5,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,7 +16,6 @@ import com.example.blooddonerfinderapp.database.DatabaseHelper;
 import com.example.blooddonerfinderapp.databinding.ActivitySearchDonorsBinding;
 import com.example.blooddonerfinderapp.models.Donor;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class SearchDonorsActivity extends AppCompatActivity {
@@ -25,7 +23,8 @@ public class SearchDonorsActivity extends AppCompatActivity {
     private ActivitySearchDonorsBinding binding;
     private DatabaseHelper dbHelper;
     private DonorAdapter adapter;
-    private String[] filterBloodGroups = {"All", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
+
+    private static final String[] BLOOD_GROUP_FILTERS = {"All", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,44 +34,37 @@ public class SearchDonorsActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
 
-        setupSpinner();
+        binding.btnBack.setOnClickListener(v -> finish());
+
+        setupFilterSpinner();
         setupRecyclerView();
-        setupListeners();
-        setupBottomNavigation();
 
-        handleIncomingIntent();
-    }
+        binding.btnSearch.setOnClickListener(v -> performSearch());
+        binding.btnClear.setOnClickListener(v -> clearFilters());
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        performSearch();
-        if (binding.bottomNavigation != null) {
-            binding.bottomNavigation.setSelectedItemId(R.id.nav_search);
-        }
-    }
-
-    private void setupSpinner() {
-        ArrayAdapter<String> bgAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, filterBloodGroups);
-        binding.spinnerBloodGroupFilter.setAdapter(bgAdapter);
-    }
-
-    private void handleIncomingIntent() {
-        String bloodGroup = getIntent().getStringExtra("blood_group");
-        if (bloodGroup != null && !bloodGroup.isEmpty()) {
-            for (int i = 0; i < filterBloodGroups.length; i++) {
-                if (filterBloodGroups[i].equalsIgnoreCase(bloodGroup)) {
-                    binding.spinnerBloodGroupFilter.setSelection(i);
+        // Check if pre-selected blood group was passed via Intent
+        String initialBloodGroup = getIntent().getStringExtra("selectedBloodGroup");
+        if (initialBloodGroup != null) {
+            for (int i = 0; i < BLOOD_GROUP_FILTERS.length; i++) {
+                if (BLOOD_GROUP_FILTERS[i].equalsIgnoreCase(initialBloodGroup)) {
+                    binding.spinnerFilterBg.setSelection(i);
                     break;
                 }
             }
         }
+
         performSearch();
+    }
+
+    private void setupFilterSpinner() {
+        ArrayAdapter<String> bgAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, BLOOD_GROUP_FILTERS);
+        bgAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.spinnerFilterBg.setAdapter(bgAdapter);
     }
 
     private void setupRecyclerView() {
         binding.rvDonors.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new DonorAdapter(this, new ArrayList<>(), new DonorAdapter.OnDonorClickListener() {
+        adapter = new DonorAdapter(this, null, new DonorAdapter.OnDonorClickListener() {
             @Override
             public void onDonorClick(Donor donor) {
                 Intent intent = new Intent(SearchDonorsActivity.this, DonorDetailsActivity.class);
@@ -82,68 +74,37 @@ public class SearchDonorsActivity extends AppCompatActivity {
 
             @Override
             public void onCallClick(Donor donor) {
-                dialPhoneNumber(donor.getPhone());
+                Intent intent = new Intent(Intent.ACTION_DIAL);
+                intent.setData(Uri.parse("tel:" + donor.getPhone()));
+                startActivity(intent);
             }
         });
         binding.rvDonors.setAdapter(adapter);
     }
 
-    private void setupListeners() {
-        binding.btnSearch.setOnClickListener(v -> performSearch());
-
-        binding.btnClearFilter.setOnClickListener(v -> {
-            binding.spinnerBloodGroupFilter.setSelection(0);
-            if (binding.etCitySearch.getText() != null) {
-                binding.etCitySearch.setText("");
-            }
-            performSearch();
-        });
-    }
-
     private void performSearch() {
-        String selectedGroup = (String) binding.spinnerBloodGroupFilter.getSelectedItem();
-        String city = binding.etCitySearch.getText() != null ? binding.etCitySearch.getText().toString().trim() : "";
+        String bloodGroup = binding.spinnerFilterBg.getSelectedItem().toString();
+        String city = binding.etFilterCity.getText() != null ? binding.etFilterCity.getText().toString().trim() : "";
 
-        List<Donor> donors = dbHelper.searchDonors(selectedGroup, city);
+        List<Donor> donorList = dbHelper.searchDonors(bloodGroup, city);
+        binding.tvResultsCount.setText("Found " + donorList.size() + " donor(s)");
 
-        if (donors.isEmpty()) {
+        if (donorList.isEmpty()) {
             binding.rvDonors.setVisibility(View.GONE);
-            binding.emptyStateView.layoutEmptyView.setVisibility(View.VISIBLE);
-            binding.emptyStateView.tvEmptyMessage.setText(getString(R.string.empty_donors));
+            binding.emptyStateDonors.layoutEmptyView.setVisibility(View.VISIBLE);
+            binding.emptyStateDonors.tvEmptyMessage.setText(getString(R.string.empty_donors));
         } else {
             binding.rvDonors.setVisibility(View.VISIBLE);
-            binding.emptyStateView.layoutEmptyView.setVisibility(View.GONE);
-            adapter.updateData(donors);
+            binding.emptyStateDonors.layoutEmptyView.setVisibility(View.GONE);
+            adapter.updateData(donorList);
         }
     }
 
-    private void dialPhoneNumber(String phoneNumber) {
-        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
-            Toast.makeText(this, "Phone number not available", Toast.LENGTH_SHORT).show();
-            return;
+    private void clearFilters() {
+        binding.spinnerFilterBg.setSelection(0);
+        if (binding.etFilterCity.getText() != null) {
+            binding.etFilterCity.getText().clear();
         }
-        Intent intent = new Intent(Intent.ACTION_DIAL);
-        intent.setData(Uri.parse("tel:" + phoneNumber));
-        startActivity(intent);
-    }
-
-    private void setupBottomNavigation() {
-        binding.bottomNavigation.setSelectedItemId(R.id.nav_search);
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
-                startActivity(new Intent(SearchDonorsActivity.this, HomeActivity.class));
-                return true;
-            } else if (itemId == R.id.nav_search) {
-                return true;
-            } else if (itemId == R.id.nav_requests) {
-                startActivity(new Intent(SearchDonorsActivity.this, BloodRequestsActivity.class));
-                return true;
-            } else if (itemId == R.id.nav_profile) {
-                startActivity(new Intent(SearchDonorsActivity.this, ProfileActivity.class));
-                return true;
-            }
-            return false;
-        });
+        performSearch();
     }
 }

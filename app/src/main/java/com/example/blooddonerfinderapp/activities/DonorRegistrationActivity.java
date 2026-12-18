@@ -18,8 +18,9 @@ public class DonorRegistrationActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
     private SessionManager sessionManager;
     private Donor existingDonor;
-    private String[] bloodGroups = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
-    private String[] availabilityOptions = {"Available", "Not Available"};
+
+    private static final String[] BLOOD_GROUPS = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
+    private static final String[] AVAILABILITY_OPTIONS = {"Available", "Not Available"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,101 +31,100 @@ public class DonorRegistrationActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         sessionManager = new SessionManager(this);
 
-        setupToolbar();
+        binding.btnBack.setOnClickListener(v -> finish());
+
         setupSpinners();
-        checkExistingDonor();
+        loadExistingDonorData();
 
-        binding.btnSaveDonor.setOnClickListener(v -> saveDonorProfile());
-    }
-
-    private void setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.btnSaveDonor.setOnClickListener(v -> saveDonorInfo());
     }
 
     private void setupSpinners() {
-        ArrayAdapter<String> bgAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, bloodGroups);
+        ArrayAdapter<String> bgAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, BLOOD_GROUPS);
+        bgAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spinnerBloodGroup.setAdapter(bgAdapter);
 
-        ArrayAdapter<String> availAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, availabilityOptions);
+        ArrayAdapter<String> availAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, AVAILABILITY_OPTIONS);
+        availAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spinnerAvailability.setAdapter(availAdapter);
     }
 
-    private void checkExistingDonor() {
+    private void loadExistingDonorData() {
         int userId = sessionManager.getUserId();
         existingDonor = dbHelper.getDonorByUserId(userId);
 
         if (existingDonor != null) {
-            binding.tvFormTitle.setText("Edit Donor Profile");
-            binding.btnSaveDonor.setText("Update Donor Info");
-            binding.etName.setText(existingDonor.getName());
-            binding.etAge.setText(String.valueOf(existingDonor.getAge()));
-            binding.etPhone.setText(existingDonor.getPhone());
-            binding.etCity.setText(existingDonor.getCity());
-            binding.etAddress.setText(existingDonor.getAddress());
+            binding.tvHeaderTitle.setText("Update Donor Profile");
+            binding.etDonorName.setText(existingDonor.getName());
+            binding.etDonorAge.setText(String.valueOf(existingDonor.getAge()));
+            binding.etDonorPhone.setText(existingDonor.getPhone());
+            binding.etDonorCity.setText(existingDonor.getCity());
+            binding.etDonorAddress.setText(existingDonor.getAddress());
 
             // Select Spinner positions
-            for (int i = 0; i < bloodGroups.length; i++) {
-                if (bloodGroups[i].equalsIgnoreCase(existingDonor.getBloodGroup())) {
+            for (int i = 0; i < BLOOD_GROUPS.length; i++) {
+                if (BLOOD_GROUPS[i].equalsIgnoreCase(existingDonor.getBloodGroup())) {
                     binding.spinnerBloodGroup.setSelection(i);
                     break;
                 }
             }
 
-            for (int i = 0; i < availabilityOptions.length; i++) {
-                if (availabilityOptions[i].equalsIgnoreCase(existingDonor.getAvailability())) {
+            for (int i = 0; i < AVAILABILITY_OPTIONS.length; i++) {
+                if (AVAILABILITY_OPTIONS[i].equalsIgnoreCase(existingDonor.getAvailability())) {
                     binding.spinnerAvailability.setSelection(i);
                     break;
                 }
             }
         } else {
-            // Pre-fill name from session if available
-            binding.etName.setText(sessionManager.getUserName());
+            // Pre-fill user name from session
+            binding.etDonorName.setText(sessionManager.getUserName());
         }
     }
 
-    private void saveDonorProfile() {
-        String name = binding.etName.getText() != null ? binding.etName.getText().toString().trim() : "";
-        String ageStr = binding.etAge.getText() != null ? binding.etAge.getText().toString().trim() : "";
-        String phone = binding.etPhone.getText() != null ? binding.etPhone.getText().toString().trim() : "";
-        String city = binding.etCity.getText() != null ? binding.etCity.getText().toString().trim() : "";
-        String address = binding.etAddress.getText() != null ? binding.etAddress.getText().toString().trim() : "";
+    private void saveDonorInfo() {
+        String name = binding.etDonorName.getText() != null ? binding.etDonorName.getText().toString().trim() : "";
+        String ageStr = binding.etDonorAge.getText() != null ? binding.etDonorAge.getText().toString().trim() : "";
+        String phone = binding.etDonorPhone.getText() != null ? binding.etDonorPhone.getText().toString().trim() : "";
+        String city = binding.etDonorCity.getText() != null ? binding.etDonorCity.getText().toString().trim() : "";
+        String address = binding.etDonorAddress.getText() != null ? binding.etDonorAddress.getText().toString().trim() : "";
+        String bloodGroup = binding.spinnerBloodGroup.getSelectedItem().toString();
+        String availability = binding.spinnerAvailability.getSelectedItem().toString();
 
-        String bloodGroup = (String) binding.spinnerBloodGroup.getSelectedItem();
-        String availability = (String) binding.spinnerAvailability.getSelectedItem();
-
-        binding.tilName.setError(null);
-        binding.tilAge.setError(null);
-        binding.tilPhone.setError(null);
-        binding.tilCity.setError(null);
-        binding.tilAddress.setError(null);
+        binding.tilDonorName.setError(null);
+        binding.tilDonorAge.setError(null);
+        binding.tilDonorPhone.setError(null);
+        binding.tilDonorCity.setError(null);
+        binding.tilDonorAddress.setError(null);
 
         if (!ValidationUtils.isNotEmpty(name)) {
-            binding.tilName.setError("Full name is required");
+            binding.tilDonorName.setError("Name is required");
             return;
         }
 
-        int age = -1;
+        int age = 0;
         try {
             age = Integer.parseInt(ageStr);
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException e) {
+            age = 0;
+        }
 
         if (!ValidationUtils.isValidAge(age)) {
-            binding.tilAge.setError("Age must be between 18 and 65");
+            binding.tilDonorAge.setError("Age must be between 18 and 65");
             return;
         }
 
         if (!ValidationUtils.isValidPhone(phone)) {
-            binding.tilPhone.setError("Please enter a valid phone number");
+            binding.tilDonorPhone.setError("Please enter a valid phone number");
             return;
         }
 
         if (!ValidationUtils.isNotEmpty(city)) {
-            binding.tilCity.setError("City is required");
+            binding.tilDonorCity.setError("City is required");
             return;
         }
 
         if (!ValidationUtils.isNotEmpty(address)) {
-            binding.tilAddress.setError("Address is required");
+            binding.tilDonorAddress.setError("Address is required");
             return;
         }
 
@@ -141,19 +141,24 @@ public class DonorRegistrationActivity extends AppCompatActivity {
 
             boolean success = dbHelper.updateDonor(existingDonor);
             if (success) {
+                // Sync to Firebase Realtime Database
+                com.example.blooddonerfinderapp.database.FirebaseHelper.getInstance().saveDonorToFirebase(existingDonor, null);
                 Toast.makeText(this, "Donor profile updated successfully!", Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "Failed to update donor profile", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Failed to update profile", Toast.LENGTH_SHORT).show();
             }
         } else {
             Donor newDonor = new Donor(userId, name, age, bloodGroup, phone, city, address, availability);
             long id = dbHelper.addDonor(newDonor);
             if (id != -1) {
-                Toast.makeText(this, "Registered as Donor successfully!", Toast.LENGTH_SHORT).show();
+                newDonor.setId((int) id);
+                // Sync to Firebase Realtime Database
+                com.example.blooddonerfinderapp.database.FirebaseHelper.getInstance().saveDonorToFirebase(newDonor, null);
+                Toast.makeText(this, "Registered as a blood donor successfully!", Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "Failed to register donor profile", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Registration failed", Toast.LENGTH_SHORT).show();
             }
         }
     }

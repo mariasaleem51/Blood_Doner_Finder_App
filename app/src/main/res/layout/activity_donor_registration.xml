@@ -1,33 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_light"
-    tools:context=".activities.DonorRegistrationActivity">
+    android:fillViewport="true"
+    android:background="@color/bg_light">
 
-    <!-- AppBar Toolbar -->
-    <com.google.android.material.appbar.AppBarLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
+        <!-- Toolbar Header -->
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="@color/primary"
-            app:title="@string/donor_reg_title"
-            app:titleTextColor="@color/white"
-            app:navigationIcon="@drawable/ic_clear"
-            app:navigationIconTint="@color/white" />
-    </com.google.android.material.appbar.AppBarLayout>
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_gradient_header"
+            android:padding="20dp">
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_home"
+                app:tint="@color/white"
+                android:contentDescription="Back" />
+
+            <TextView
+                android:id="@+id/tv_header_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:text="Donor Registration"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+        </RelativeLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -38,7 +51,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="3dp"
                 app:cardBackgroundColor="@color/white">
 
@@ -48,117 +61,80 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <TextView
-                        android:id="@+id/tv_form_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Become a Blood Donor"
-                        android:textColor="@color/text_dark"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="16dp"
-                        android:text="Your blood donation can save up to 3 lives"
-                        android:textColor="@color/text_muted"
-                        android:textSize="13sp" />
-
                     <!-- Full Name -->
                     <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/til_name"
+                        android:id="@+id/til_donor_name"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/full_name_hint"
-                        android:textColorHint="@color/text_muted"
-                        app:hintTextColor="@color/primary"
-                        app:boxStrokeColor="@color/primary"
                         app:boxCornerRadiusTopStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusBottomEnd="12dp">
 
                         <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/et_name"
+                            android:id="@+id/et_donor_name"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/text_dark"
-                            android:textColorHint="@color/text_muted"
-                            android:inputType="textPersonName"
-                            android:maxLines="1" />
+                            android:inputType="textPersonName" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Age & Phone -->
+                    <!-- Age & Phone Layout -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:layout_marginTop="12dp">
 
                         <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/til_age"
+                            android:id="@+id/til_donor_age"
                             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginEnd="6dp"
                             android:hint="@string/age_hint"
-                            android:textColorHint="@color/text_muted"
-                            app:hintTextColor="@color/primary"
-                            app:boxStrokeColor="@color/primary"
                             app:boxCornerRadiusTopStart="12dp"
                             app:boxCornerRadiusTopEnd="12dp"
                             app:boxCornerRadiusBottomStart="12dp"
                             app:boxCornerRadiusBottomEnd="12dp">
 
                             <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/et_age"
+                                android:id="@+id/et_donor_age"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/text_dark"
-                                android:textColorHint="@color/text_muted"
                                 android:inputType="number"
-                                android:maxLength="3" />
+                                android:maxLength="2" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/til_phone"
+                            android:id="@+id/til_donor_phone"
                             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="2"
-                            android:layout_marginStart="6dp"
+                            android:layout_marginStart="12dp"
                             android:hint="@string/phone_hint"
-                            android:textColorHint="@color/text_muted"
-                            app:hintTextColor="@color/primary"
-                            app:boxStrokeColor="@color/primary"
                             app:boxCornerRadiusTopStart="12dp"
                             app:boxCornerRadiusTopEnd="12dp"
                             app:boxCornerRadiusBottomStart="12dp"
                             app:boxCornerRadiusBottomEnd="12dp">
 
                             <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/et_phone"
+                                android:id="@+id/et_donor_phone"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/text_dark"
-                                android:textColorHint="@color/text_muted"
-                                android:inputType="phone"
-                                android:maxLines="1" />
+                                android:inputType="phone" />
                         </com.google.android.material.textfield.TextInputLayout>
+
                     </LinearLayout>
 
                     <!-- Blood Group Dropdown -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:layout_marginBottom="6dp"
-                        android:text="@string/blood_group_hint"
+                        android:layout_marginTop="16dp"
+                        android:text="Blood Group"
                         android:textColor="@color/text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -167,58 +143,48 @@
                         android:id="@+id/spinner_blood_group"
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
+                        android:layout_marginTop="4dp"
                         android:background="@drawable/bg_blood_group_chip"
                         android:paddingHorizontal="12dp" />
 
                     <!-- City -->
                     <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/til_city"
+                        android:id="@+id/til_donor_city"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:hint="@string/city_hint"
-                        android:textColorHint="@color/text_muted"
-                        app:hintTextColor="@color/primary"
-                        app:boxStrokeColor="@color/primary"
                         app:boxCornerRadiusTopStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusBottomEnd="12dp">
 
                         <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/et_city"
+                            android:id="@+id/et_donor_city"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/text_dark"
-                            android:textColorHint="@color/text_muted"
-                            android:inputType="textCapWords"
-                            android:maxLines="1" />
+                            android:inputType="textCapWords" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Complete Address -->
+                    <!-- Address -->
                     <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/til_address"
+                        android:id="@+id/til_donor_address"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="12dp"
                         android:hint="@string/address_hint"
-                        android:textColorHint="@color/text_muted"
-                        app:hintTextColor="@color/primary"
-                        app:boxStrokeColor="@color/primary"
                         app:boxCornerRadiusTopStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusBottomEnd="12dp">
 
                         <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/et_address"
+                            android:id="@+id/et_donor_address"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/text_dark"
-                            android:textColorHint="@color/text_muted"
-                            android:inputType="textMultiLine"
+                            android:inputType="textPostalAddress"
                             android:minLines="2" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -226,9 +192,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:layout_marginBottom="6dp"
-                        android:text="@string/availability_hint"
+                        android:layout_marginTop="16dp"
+                        android:text="Availability Status"
                         android:textColor="@color/text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -237,17 +202,17 @@
                         android:id="@+id/spinner_availability"
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
+                        android:layout_marginTop="4dp"
                         android:background="@drawable/bg_blood_group_chip"
                         android:paddingHorizontal="12dp" />
 
-                    <!-- Submit Button -->
+                    <!-- Save Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_save_donor"
                         android:layout_width="match_parent"
                         android:layout_height="54dp"
                         android:layout_marginTop="24dp"
                         android:text="@string/submit_donor"
-                        android:textColor="@color/white"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         app:backgroundTint="@color/primary"
@@ -258,6 +223,7 @@
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
-    </ScrollView>
 
-</LinearLayout>
+    </LinearLayout>
+
+</ScrollView>

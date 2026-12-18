@@ -4,9 +4,11 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.blooddonerfinderapp.R;
@@ -15,7 +17,6 @@ import com.example.blooddonerfinderapp.database.DatabaseHelper;
 import com.example.blooddonerfinderapp.databinding.ActivityHomeBinding;
 import com.example.blooddonerfinderapp.models.BloodRequest;
 import com.example.blooddonerfinderapp.utils.SessionManager;
-import com.google.android.material.chip.Chip;
 
 import java.util.List;
 
@@ -24,7 +25,9 @@ public class HomeActivity extends AppCompatActivity {
     private ActivityHomeBinding binding;
     private DatabaseHelper dbHelper;
     private SessionManager sessionManager;
-    private BloodRequestAdapter adapter;
+    private BloodRequestAdapter requestAdapter;
+
+    private static final String[] BLOOD_GROUPS = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,7 +39,7 @@ public class HomeActivity extends AppCompatActivity {
         sessionManager = new SessionManager(this);
 
         setupHeader();
-        setupQuickActionCards();
+        setupActionCards();
         setupBloodGroupChips();
         setupRecentRequests();
         setupBottomNavigation();
@@ -45,19 +48,20 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        setupHeader();
         loadRecentRequests();
-        if (binding.bottomNavigation != null) {
-            binding.bottomNavigation.setSelectedItemId(R.id.nav_home);
-        }
     }
 
     private void setupHeader() {
-        String name = sessionManager.getUserName();
-        binding.tvWelcomeName.setText("Hello, " + name + "!");
+        String userName = sessionManager.getUserName();
+        binding.tvWelcomeName.setText("Hello, " + userName + "!");
+
+        binding.btnProfileShortcut.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, UserProfileActivity.class);
+            startActivity(intent);
+        });
     }
 
-    private void setupQuickActionCards() {
+    private void setupActionCards() {
         binding.cardSearchDonors.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, SearchDonorsActivity.class);
             startActivity(intent);
@@ -69,81 +73,79 @@ public class HomeActivity extends AppCompatActivity {
         });
 
         binding.cardRequestBlood.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, RequestBloodActivity.class);
+            Intent intent = new Intent(HomeActivity.this, BloodRequestActivity.class);
             startActivity(intent);
         });
 
         binding.cardViewRequests.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, BloodRequestsActivity.class);
+            Intent intent = new Intent(HomeActivity.this, BloodRequestsListActivity.class);
             startActivity(intent);
         });
 
-        binding.tvViewAllRequests.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, BloodRequestsActivity.class);
+        binding.tvSeeAllRequests.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, BloodRequestsListActivity.class);
             startActivity(intent);
         });
     }
 
     private void setupBloodGroupChips() {
-        int[] chipIds = new int[]{
-                R.id.chip_a_plus, R.id.chip_a_minus,
-                R.id.chip_b_plus, R.id.chip_b_minus,
-                R.id.chip_ab_plus, R.id.chip_ab_minus,
-                R.id.chip_o_plus, R.id.chip_o_minus
-        };
+        binding.containerBloodChips.removeAllViews();
+        for (String bg : BLOOD_GROUPS) {
+            TextView textView = new TextView(this);
+            textView.setText(bg);
+            textView.setTextSize(16);
+            textView.setTextColor(ContextCompat.getColor(this, R.color.primary));
+            textView.setTypeface(null, android.graphics.Typeface.BOLD);
+            textView.setBackgroundResource(R.drawable.bg_blood_group_chip);
+            textView.setPadding(32, 16, 32, 16);
 
-        for (int id : chipIds) {
-            Chip chip = binding.getRoot().findViewById(id);
-            if (chip != null) {
-                chip.setOnClickListener(v -> {
-                    String group = chip.getText().toString();
-                    Intent intent = new Intent(HomeActivity.this, SearchDonorsActivity.class);
-                    intent.putExtra("blood_group", group);
-                    startActivity(intent);
-                });
-            }
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(0, 0, 16, 0);
+            textView.setLayoutParams(params);
+
+            textView.setOnClickListener(v -> {
+                Intent intent = new Intent(HomeActivity.this, SearchDonorsActivity.class);
+                intent.putExtra("selectedBloodGroup", bg);
+                startActivity(intent);
+            });
+
+            binding.containerBloodChips.addView(textView);
         }
     }
 
     private void setupRecentRequests() {
         binding.rvRecentRequests.setLayoutManager(new LinearLayoutManager(this));
-        loadRecentRequests();
+        requestAdapter = new BloodRequestAdapter(this, null, new BloodRequestAdapter.OnBloodRequestClickListener() {
+            @Override
+            public void onRequestClick(BloodRequest request) {
+                Intent intent = new Intent(HomeActivity.this, BloodRequestsListActivity.class);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onContactClick(BloodRequest request) {
+                Intent intent = new Intent(Intent.ACTION_DIAL);
+                intent.setData(Uri.parse("tel:" + request.getPhone()));
+                startActivity(intent);
+            }
+        });
+        binding.rvRecentRequests.setAdapter(requestAdapter);
     }
 
     private void loadRecentRequests() {
-        List<BloodRequest> recentRequests = dbHelper.getRecentBloodRequests(5);
-        if (recentRequests.isEmpty()) {
+        List<BloodRequest> recentList = dbHelper.getRecentBloodRequests(3);
+        if (recentList.isEmpty()) {
             binding.rvRecentRequests.setVisibility(View.GONE);
-            binding.tvNoRecentRequests.setVisibility(View.VISIBLE);
+            binding.emptyRecentRequests.layoutEmptyView.setVisibility(View.VISIBLE);
+            binding.emptyRecentRequests.tvEmptyMessage.setText("No blood requests posted yet.");
         } else {
             binding.rvRecentRequests.setVisibility(View.VISIBLE);
-            binding.tvNoRecentRequests.setVisibility(View.GONE);
-
-            adapter = new BloodRequestAdapter(this, recentRequests, new BloodRequestAdapter.OnBloodRequestClickListener() {
-                @Override
-                public void onRequestClick(BloodRequest request) {
-                    // Open blood requests list
-                    Intent intent = new Intent(HomeActivity.this, BloodRequestsActivity.class);
-                    startActivity(intent);
-                }
-
-                @Override
-                public void onContactClick(BloodRequest request) {
-                    dialPhoneNumber(request.getPhone());
-                }
-            });
-            binding.rvRecentRequests.setAdapter(adapter);
+            binding.emptyRecentRequests.layoutEmptyView.setVisibility(View.GONE);
+            requestAdapter.updateData(recentList);
         }
-    }
-
-    private void dialPhoneNumber(String phoneNumber) {
-        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
-            Toast.makeText(this, "Phone number not available", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Intent intent = new Intent(Intent.ACTION_DIAL);
-        intent.setData(Uri.parse("tel:" + phoneNumber));
-        startActivity(intent);
     }
 
     private void setupBottomNavigation() {
@@ -152,14 +154,14 @@ public class HomeActivity extends AppCompatActivity {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_home) {
                 return true;
-            } else if (itemId == R.id.nav_search) {
+            } else if (itemId == R.id.nav_donors) {
                 startActivity(new Intent(HomeActivity.this, SearchDonorsActivity.class));
                 return true;
             } else if (itemId == R.id.nav_requests) {
-                startActivity(new Intent(HomeActivity.this, BloodRequestsActivity.class));
+                startActivity(new Intent(HomeActivity.this, BloodRequestsListActivity.class));
                 return true;
             } else if (itemId == R.id.nav_profile) {
-                startActivity(new Intent(HomeActivity.this, ProfileActivity.class));
+                startActivity(new Intent(HomeActivity.this, UserProfileActivity.class));
                 return true;
             }
             return false;

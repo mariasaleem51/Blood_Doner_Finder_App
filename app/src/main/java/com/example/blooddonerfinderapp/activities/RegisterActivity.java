@@ -72,6 +72,12 @@ public class RegisterActivity extends AppCompatActivity {
         long userId = dbHelper.addUser(user);
 
         if (userId != -1) {
+            user.setId((int) userId);
+            // Sync to Firebase Realtime Database
+            com.example.blooddonerfinderapp.database.FirebaseHelper.getInstance().saveUserToFirebase(user, task -> {
+                // Firebase Sync complete
+            });
+
             sessionManager.createLoginSession((int) userId, name, email);
             Toast.makeText(this, "Account registered successfully!", Toast.LENGTH_SHORT).show();
 
