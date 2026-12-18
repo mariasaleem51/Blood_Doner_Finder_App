@@ -16,9 +16,11 @@ public class FirebaseHelper {
     private static final String PATH_DONORS = "donors";
     private static final String PATH_BLOOD_REQUESTS = "blood_requests";
 
+    private static final String DATABASE_URL = "https://bloodlink-f592e-default-rtdb.firebaseio.com";
+
     private FirebaseHelper() {
-        // Initialize Firebase Realtime Database instance
-        dbRef = FirebaseDatabase.getInstance().getReference();
+        // Initialize Firebase Realtime Database instance with URL
+        dbRef = FirebaseDatabase.getInstance(DATABASE_URL).getReference();
     }
 
     public static synchronized FirebaseHelper getInstance() {

@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "150119542060",
+    "firebase_url": "https://bloodlink-f592e-default-rtdb.firebaseio.com",
     "project_id": "bloodlink-f592e",
     "storage_bucket": "bloodlink-f592e.firebasestorage.app"
   },
